@@ -56,6 +56,8 @@ Toutes les commandes suivantes partent de la racine du dépôt (sauf mention
 
   # Créer l'environnement virtuel
   python -m venv .venv
+  # Windows : si « python » pointe vers 3.14 ou n'a pas pip, utiliser :
+  # py -3.11 -m venv .venv
 
   # Activer (choisir la ligne correspondant à votre système)
   source .venv/Scripts/activate      # Git Bash sous Windows
