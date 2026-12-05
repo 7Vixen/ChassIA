@@ -1,12 +1,13 @@
 ================================================================================
- ChassIA — COMMANDES DE DÉMARRAGE (copier / coller)
- Projet : c:/Users/rog wephyrus/Desktop/appFlutterprojet
- Flutter 3.47.7 / Dart 3.13.5 — Android 13 (Infinix X6528 testé)
+ ChassIA — COMMANDES DE DÉMARRAGE (Windows / Linux / macOS)
+ Dépôt : https://github.com/7Vixen/ChassIA
+ Flutter 3.47.7 / Dart 3.13.5 — backend Python 3.11/3.12
 ================================================================================
 
 SOMMAIRE
-  1. Démarrage rapide (backend + app sur téléphone)
-  2. Backend : installation complète (première fois)
+  0. Prérequis
+  1. Récupérer le projet
+  2. Backend : installation
   3. Backend : lancement + vérification
   4. App Flutter : émulateur / téléphone Wi-Fi / téléphone USB
   5. APK : build, installation, lancement
@@ -14,45 +15,57 @@ SOMMAIRE
   7. Docker
   8. Arrêter le backend / le port 8000
   9. Dépannage
- 10. Notes importantes (mode démo, Firebase)
+ 10. Notes importantes (mode démo, Firebase, modèle IA)
 
 
 --------------------------------------------------------------------------------
- 1. DÉMARRAGE RAPIDE (si l'environnement est déjà installé)
+ 0. PRÉREQUIS
 --------------------------------------------------------------------------------
-Sur ce PC, le venv prêt se trouve dans .tmp/venv (dossier non versionné).
-Pour une installation propre, voir la section 2.
+- Git
+- Flutter 3.47.7 / Dart 3.13.5
+  Option A (recommandé) : FVM + le fichier .fvmrc du dépôt
+      dart pub global activate fvm
+      fvm install
+      fvm use
+      # remplacer ensuite « flutter » par « fvm flutter » si besoin
+  Option B : Docker (voir section 7) pour les builds reproductibles.
+- Python 3.11 ou 3.12 (PAS 3.14 : onnxruntime peut manquer)
+- Pour construire l'APK : JDK 17 + Android SDK 36 (build-tools 36.0.0)
+- Un téléphone Android (mode développeur + débogage USB) ou un émulateur
 
-Terminal 1 — backend :
-  cd "C:/Users/rog wephyrus/Desktop/appFlutterprojet/backend"
-  "../.tmp/venv/Scripts/python.exe" -m uvicorn app.main:app --host 0.0.0.0 --port 8000
-
-Terminal 2 — téléphone Android (même Wi-Fi que le PC) :
-  cd "C:/Users/rog wephyrus/Desktop/appFlutterprojet"
-  flutter run -d 1121770467013236 --dart-define=API_BASE_URL=http://192.168.100.4:8000
-
-Remplacer 192.168.100.4 par l'IP actuelle du PC (voir section 4) et
-1121770467013236 par l'identifiant affiché par « flutter devices ».
+Vérifier Flutter :
+  flutter --version
+  flutter doctor -v
 
 
 --------------------------------------------------------------------------------
- 2. BACKEND : INSTALLATION COMPLÈTE (première fois)
+ 1. RÉCUPÉRER LE PROJET
 --------------------------------------------------------------------------------
-Prérequis : Python 3.11 ou 3.12 (PAS 3.14 : onnxruntime peut manquer),
-            Git Bash, accès réseau pour télécharger le modèle.
+  git clone https://github.com/7Vixen/ChassIA.git
+  cd ChassIA
+  flutter pub get
 
-  cd "C:/Users/rog wephyrus/Desktop/appFlutterprojet/backend"
+Toutes les commandes suivantes partent de la racine du dépôt (sauf mention
+« cd backend »).
 
-  # Créer le venv (py -3.11 est installé sur ce PC)
-  py -3.11 -m venv .venv
 
-  # Activer le venv (Git Bash)
-  source .venv/Scripts/activate
+--------------------------------------------------------------------------------
+ 2. BACKEND : INSTALLATION (première fois)
+--------------------------------------------------------------------------------
+  cd backend
+
+  # Créer l'environnement virtuel
+  python -m venv .venv
+
+  # Activer (choisir la ligne correspondant à votre système)
+  source .venv/Scripts/activate      # Git Bash sous Windows
+  # .venv\Scripts\activate.bat      # Invite de commandes Windows
+  # source .venv/bin/activate       # Linux / macOS
 
   # Installer les dépendances figées
   pip install -r requirements.txt
 
-  # Si erreur SSL « certificate verify failed » sur ce réseau :
+  # Si erreur SSL « certificate verify failed » (réseau d'entreprise) :
   # pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org -r requirements.txt
 
   # Télécharger le modèle ONNX (13,6 Mio) + vérifier SHA-256 + valider les catégories
@@ -62,15 +75,16 @@ Prérequis : Python 3.11 ou 3.12 (PAS 3.14 : onnxruntime peut manquer),
   # Optionnel : régénérer la documentation des classes
   python scripts/generate_model_docs.py
 
-Si download_model.py échoue à cause du certificat SSL, télécharger le modèle
-manuellement avec curl (Git Bash) :
+Le binaire model/model.onnx n'est pas versionné (gitignore) : il est téléchargé
+une seule fois par poste. Les fichiers labels.txt et model_meta.json, eux, sont
+dans le dépôt.
+
+Si download_model.py échoue à cause du certificat SSL, télécharger avec curl
+(Git Bash / Linux / macOS) puis vérifier :
 
   curl -L -o model/model.onnx \
     "https://github.com/onnx/models/raw/main/validated/vision/classification/mobilenet/model/mobilenetv2-7.onnx"
   python scripts/validate_categories.py
-
-Le fichier model/model.onnx n'est pas versionné (gitignore) : chaque poste doit
-le télécharger une fois.
 
 
 --------------------------------------------------------------------------------
@@ -82,12 +96,13 @@ Depuis backend/ avec le venv activé :
 
 Sans activer le venv :
 
-  .venv/Scripts/python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+  .venv/Scripts/python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000   # Windows
+  .venv/bin/python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000           # Linux/macOS
 
 « --host 0.0.0.0 » est OBLIGATOIRE pour qu'un téléphone réel puisse joindre le
 serveur. En local seul, 127.0.0.1 suffit.
 
-Vérifications dans un autre terminal :
+Vérifier dans un autre terminal :
 
   curl http://localhost:8000/health
   curl http://localhost:8000/model/info
@@ -99,16 +114,15 @@ Réponse attendue pour /health :
    "categories_valid":true,"store_backend":"memory","version":"1.0.0",
    "games_count":2,"categories_count":7}
 
-Documentation interactive de l'API :
+Documentation interactive :
   http://localhost:8000/docs
 
 
 --------------------------------------------------------------------------------
  4. APP FLUTTER : ÉMULATEUR / TÉLÉPHONE WI-FI / TÉLÉPHONE USB
 --------------------------------------------------------------------------------
-D'abord, à la racine du projet :
+Depuis la racine du dépôt :
 
-  cd "C:/Users/rog wephyrus/Desktop/appFlutterprojet"
   flutter pub get
   flutter devices
 
@@ -120,25 +134,29 @@ D'abord, à la racine du projet :
   (ou simplement « flutter run » : l'URL par défaut est 10.0.2.2:8000)
 
 --- B) TÉLÉPHONE RÉEL EN WI-FI ------------------------------------------------
-  1) Trouver l'IP du PC :        ipconfig
-     Chercher « Adresse IPv4 » de la carte Wi-Fi (ex. 192.168.100.4).
+  1) Trouver l'IP du PC :
+       Windows : ipconfig          (chercher « Adresse IPv4 »)
+       Linux   : ip addr
+       macOS   : ifconfig
   2) Le téléphone doit être sur le MÊME Wi-Fi que le PC.
   3) Le backend doit écouter sur 0.0.0.0:8000.
-  4) Le pare-feu Windows doit autoriser le port 8000 (réseau privé).
+  4) Le pare-feu doit autoriser le port 8000 (réseau privé).
 
-  flutter run -d <ID_TELEPHONE> --dart-define=API_BASE_URL=http://192.168.100.4:8000
+  flutter run -d <ID_TELEPHONE> --dart-define=API_BASE_URL=http://<IP_DU_PC>:8000
 
-  Exemple avec l'Infinix testé :
-  flutter run -d 1121770467013236 --dart-define=API_BASE_URL=http://192.168.100.4:8000
+  Exemple :
+  flutter run -d 1121770467013236 --dart-define=API_BASE_URL=http://192.168.1.42:8000
+
+  Tester d'abord dans Chrome sur le téléphone :
+  http://<IP_DU_PC>:8000/health
 
 --- C) TÉLÉPHONE RÉEL EN USB (contourne le pare-feu) --------------------------
-  ADB n'est pas dans le PATH : utiliser le chemin complet ou l'ajouter.
-  ADB = "C:/Android/sdk/platform-tools/adb.exe"
-
-  "C:/Android/sdk/platform-tools/adb.exe" reverse tcp:8000 tcp:8000
+  adb reverse tcp:8000 tcp:8000
   flutter run -d <ID_TELEPHONE> --dart-define=API_BASE_URL=http://127.0.0.1:8000
 
   À refaire après chaque débranchement / redémarrage d'ADB.
+  Si « adb » n'est pas dans le PATH : utiliser le chemin du SDK, par exemple
+      C:/Android/sdk/platform-tools/adb.exe reverse tcp:8000 tcp:8000
 
 --- D) MODE DÉMO FORCÉ (même si Firebase est configuré) ----------------------
   Ajouter :  --dart-define=USE_FIREBASE=false
@@ -149,28 +167,30 @@ D'abord, à la racine du projet :
 --------------------------------------------------------------------------------
 Construire un APK debug avec l'URL du backend :
 
-  cd "C:/Users/rog wephyrus/Desktop/appFlutterprojet"
-  flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.100.4:8000
+  flutter build apk --debug --dart-define=API_BASE_URL=http://<IP_DU_PC>:8000
 
 APK produit :
   build/app/outputs/flutter-apk/app-debug.apk
 
 Installer sur le téléphone connecté en USB :
 
-  "C:/Android/sdk/platform-tools/adb.exe" install -r build/app/outputs/flutter-apk/app-debug.apk
+  adb install -r build/app/outputs/flutter-apk/app-debug.apk
 
 Lancer l'app :
 
-  "C:/Android/sdk/platform-tools/adb.exe" shell am start -n com.testapp.app_flutter_projet/.MainActivity
+  adb shell am start -n com.testapp.app_flutter_projet/.MainActivity
 
-Vérifier que le téléphone voit le backend (dans le navigateur du téléphone) :
-  http://192.168.100.4:8000/health
+Vérifier que le téléphone voit le backend (navigateur du téléphone) :
+  http://<IP_DU_PC>:8000/health
+
+Note : le HTTP en clair n'est autorisé que dans les builds debug/profile.
+Pour une démo sur téléphone, utiliser l'APK debug (pas un APK release).
 
 
 --------------------------------------------------------------------------------
  6. TESTS ET ANALYSE
 --------------------------------------------------------------------------------
-Flutter (à la racine) :
+Flutter (racine du dépôt) :
 
   flutter analyze
   dart format --output=none --set-exit-if-changed .
@@ -211,7 +231,8 @@ Cohérence des versions Flutter :
 
 Rappel : Docker ne lance pas l'émulateur et gère mal l'USB. Pour la caméra et
 les tests sur téléphone, utiliser Flutter en local (section 4).
-Les images Docker n'ont pas encore été construites sur ce poste (démon arrêté).
+Les images Docker n'ont pas encore été construites/testées sur ce projet ;
+« docker compose config » est validé.
 
 
 --------------------------------------------------------------------------------
@@ -222,11 +243,13 @@ Dans le terminal où uvicorn tourne :
 
 Si le port 8000 est occupé :
 
+  # Windows
   netstat -ano | findstr :8000
   taskkill /PID <PID> /F
 
-Sous Git Bash, les doubles slashs sont parfois nécessaires :
-  taskkill //PID <PID> //F
+  # Linux / macOS
+  lsof -i :8000
+  kill <PID>
 
 
 --------------------------------------------------------------------------------
@@ -243,17 +266,17 @@ Le téléphone ne joint pas le backend
   -> sinon utiliser le mode USB (adb reverse, section 4C).
 
 « CLEARTEXT communication not permitted »
-  -> le HTTP en clair n'est autorisé qu'en debug/profile. Pour la démo,
-     installer l'APK debug (section 5), pas un APK release.
+  -> utiliser l'APK debug/profile ; le HTTP en clair est bloqué en release.
 
 Téléphone « unauthorized » dans flutter devices
   -> déverrouiller le téléphone, accepter « Autoriser le débogage USB »
-     (cocher « Toujours autoriser »). Sinon : Options développeur ->
-     Révoquer les autorisations de débogage USB, puis rebrancher.
+     (cocher « Toujours autoriser »).
+  -> sinon : Options développeur -> Révoquer les autorisations de débogage USB,
+     puis rebrancher.
 
 Caméra inaccessible
-  -> accorder la permission caméra. Si refus définitif :
-     l'app propose d'ouvrir les paramètres système.
+  -> accorder la permission caméra. Si refus définitif, l'app propose
+     d'ouvrir les paramètres système.
 
 model.onnx introuvable
   -> python backend/scripts/download_model.py
@@ -278,7 +301,7 @@ Port 8000 déjà utilisé
 MODE DÉMO (actuel, sans Firebase)
   - L'app démarre sans google-services.json : comptes locaux (shared_preferences),
     auto-login, mot de passe haché localement.
-  - Le backend utilise MemoryStore : les profils et scores sont EN RAM et sont
+  - Le backend utilise MemoryStore : profils et scores sont EN RAM et sont
     PERDUS quand le serveur redémarre.
   - Ne pas redémarrer le backend pendant une démonstration.
   - Six joueurs seedés peuplent le classement ; codes amis : K7M2QX (Amina),
@@ -287,13 +310,13 @@ MODE DÉMO (actuel, sans Firebase)
 
 MODE FIREBASE (plus tard)
   - Voir docs/firebase_setup.md.
-  - Étapes : créer le projet Firebase, ajouter google-services.json, lancer
+  - Créer le projet Firebase, ajouter google-services.json, lancer
     « flutterfire configure », déployer firestore.rules, fournir le compte de
     service au backend, puis :
       AUTH_DISABLED=false
       STORE_BACKEND=firestore
-  - Le classement temps réel lit la collection public_profiles ; les règles
-    Firestore interdisent l'écriture cliente de totalPoints.
+  - Le classement temps réel lit public_profiles ; les règles Firestore
+    interdisent l'écriture cliente de totalPoints.
 
 MODÈLE IA
   - Modèle : mobilenetv2-7 (ONNX Model Zoo), ImageNet-1k, 1000 classes.
@@ -306,6 +329,11 @@ VERSIONS
   - Flutter 3.47.7 / Dart 3.13.5 (voir .fvmrc)
   - Android SDK 36, JDK 17
   - Python 3.11 ou 3.12 recommandé
-  - Version Flutter répétée dans .fvmrc, Dockerfile et docker-compose.yml :
+  - La version Flutter est répétée dans .fvmrc, Dockerfile et docker-compose.yml :
     ne pas les désynchroniser.
+
+SÉCURITÉ
+  - Ne jamais committer : google-services.json, .env, firebase-adminsdk*.json,
+    serviceAccount*.json, clés .jks/.keystore, model.onnx, .venv/, build/.
+    Le .gitignore du dépôt les exclut déjà.
 ================================================================================
