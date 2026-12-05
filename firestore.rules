@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// =============================================================================
+// ChassIA — règles Firestore
+//
+// Principe :
+//   - `users/{uid}` est PRIVÉ : lisible et modifiable uniquement par son
+//     propriétaire (email, code ami, identité). La création, la suppression et
+//     les champs sensibles (`totalPoints`, `createdAt`) sont réservés au
+//     backend (Firebase Admin SDK, qui contourne ces règles).
+//   - `public_profiles/{uid}` est le miroir public minimal utilisé par le
+//     classement : lisible par tout utilisateur authentifié, jamais écrit par
+//     le client (write false ; seul l'Admin SDK écrit).
+//   - `games_history` / `history` / `friends` restent strictement privés au
+//     propriétaire.
+//   - Tout le reste est refusé par défaut.
+//
+// Déploiement : voir docs/firebase_setup.md.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      // Lecture strictement personnelle.
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      // Le profil initial est créé par le backend (Admin SDK).
+      allow create: if false;
+
+      // Le propriétaire peut modifier SON profil, mais uniquement les champs
+      // d'identité. `totalPoints` et `createdAt` ne peuvent jamais être
+      // modifiés par le client (points calculés côté serveur).
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'firstName',
+          'lastName',
+          'username',
+          'email',
+          'friendCode'
+        ]);
+
+      allow delete: if false;
+
+      // Historique des parties du joueur : strictement privé.
+      // Le backend écrit dans « games_history » (CLAUDE.md §5) ; « history »
+      // est conservé comme alias pour les anciens clients/maquettes.
+      match /games_history/{entryId} {
+        allow read, write:
+          if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /history/{entryId} {
+        allow read, write:
+          if request.auth != null && request.auth.uid == uid;
+      }
+
+      // Liste d'amis du joueur : strictement privée.
+      match /friends/{friendUid} {
+        allow read, write:
+          if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Profil public du classement (username, firstName, lastName, fullName,
+    // totalPoints, updatedAt). Lecture pour tout utilisateur authentifié ;
+    // aucune écriture cliente (l'Admin SDK alimente ce miroir).
+    match /public_profiles/{uid} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Refus explicite par défaut pour toute autre collection.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

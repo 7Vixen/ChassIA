@@ -1,0 +1,19 @@
+# Normalisation des fins de ligne pour tous les postes (Windows/Linux/macOS)
+* text=auto eol=lf
+
+# Scripts Windows : CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binaires : ne pas convertir
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.onnx binary
+*.jar binary

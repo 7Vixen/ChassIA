@@ -1,0 +1,29 @@
+# Contexte de build : ./backend
+__pycache__/
+**/__pycache__/
+*.py[cod]
+**/*.py[cod]
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+**/.mypy_cache/
+.ruff_cache/
+**/.ruff_cache/
+
+# Environnement virtuel local
+.venv/
+
+# Tests et artefacts locaux
+tests/
+*.log
+
+# Modèle : téléchargé et vérifié pendant le build (scripts/download_model.py)
+model/model.onnx
+model/*.part
+
+# Secrets
+.env
+*.env
+firebase-adminsdk*.json
+serviceAccount*.json
+secrets/

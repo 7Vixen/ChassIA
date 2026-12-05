@@ -1,0 +1,36 @@
+# Contexte de build Flutter (racine du dépôt).
+# Objectif : image légère, pas de secrets, pas d'artefacts locaux.
+
+# Versionnement / IDE
+.git
+.gitignore
+.idea
+*.iml
+
+# Artefacts Flutter / Dart
+.dart_tool
+build
+coverage
+.fvm
+
+# Gradle Android
+android/.gradle
+
+# Dossier de travail local (scratch, venv Python, modelcheck…)
+.tmp
+
+# Modèle IA lourd : téléchargé dans le conteneur backend au build,
+# jamais copié dans le contexte Flutter.
+backend/model/model.onnx
+backend/.venv
+
+# Secrets et configuration Firebase locale
+google-services.json
+**/google-services.json
+firebase-adminsdk*.json
+**/firebase-adminsdk*.json
+*.env
+.env
+
+# Divers
+*.log

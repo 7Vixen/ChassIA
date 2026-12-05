@@ -1,0 +1,63 @@
+# =============================================================================
+# ChassIA — orchestration locale
+#
+#   docker compose up --build backend      # API FastAPI sur http://localhost:8000
+#   docker compose run --rm flutter flutter analyze
+#   docker compose run --rm flutter flutter test
+#   docker compose run --rm flutter flutter build apk --debug
+#
+# Le service « flutter » est derrière le profil « tools » : il n'est pas lancé
+# par « docker compose up », seulement par « docker compose run --rm flutter ... ».
+#
+# ⚠️ La version Flutter doit rester identique à .fvmrc et au Dockerfile racine
+#    (elle apparaît littéralement ci-dessous). Vérifier avec :
+#        bash scripts/check_flutter_version.sh
+# =============================================================================
+name: chassia
+
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Démo locale : pas de Firebase, identité via l'en-tête X-Dev-User-Id.
+      AUTH_DISABLED: "true"
+      # Scores / profils en mémoire (perdus au redémarrage du conteneur).
+      STORE_BACKEND: "memory"
+      # Seuil de confiance pour valider une prédiction (top 3 obligatoire).
+      CONFIDENCE_THRESHOLD: "0.15"
+    healthcheck:
+      # Pas de curl dans l'image backend : on interroge /health avec urllib.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  flutter:
+    build:
+      context: .
+      args:
+        # Doit être identique à .fvmrc et au Dockerfile (3.47.7).
+        FLUTTER_VERSION: "3.47.7"
+    image: chassia-flutter:3.47.7
+    working_dir: /app
+    volumes:
+      - .:/app
+      # Cache pub partagé entre les exécutions : évite de retélécharger les
+      # paquets à chaque « docker compose run ».
+      - pub-cache:/root/.pub-cache
+    environment:
+      PUB_CACHE: /root/.pub-cache
+    profiles:
+      - tools
+    command: ["flutter", "--version"]
+
+volumes:
+  pub-cache:

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "model_id": "mobilenetv2-7",
+  "notes": "Jeux jouables avec les classes d'ImageNet validées dans categories.json. Ne jamais modifier sans relancer les tests backend.",
+  "games": [
+    {
+      "id": "object_hunt",
+      "name": "Chasse aux objets",
+      "description": "Trouve et photographie l'objet demandé avant la fin du chrono. Plus tu es rapide, plus tu gagnes de points.",
+      "icon": "camera",
+      "time_limit_seconds": 90,
+      "skips_allowed": 2,
+      "skip_penalty": 5,
+      "speed_bonus_max_ratio": 0.5,
+      "score_multiplier": 1.0,
+      "available": true
+    },
+    {
+      "id": "speed_hunt",
+      "name": "Défi chrono",
+      "description": "45 secondes pour reconnaître l'objet visé. Les points sont multipliés et le bonus de rapidité est plus généreux.",
+      "icon": "timer",
+      "time_limit_seconds": 45,
+      "skips_allowed": 2,
+      "skip_penalty": 5,
+      "speed_bonus_max_ratio": 0.8,
+      "score_multiplier": 1.5,
+      "available": true
+    }
+  ]
+}
