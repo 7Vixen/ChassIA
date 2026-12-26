@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/icon_mapper.dart';
 import '../../../models/game_category.dart';
 import '../../../widgets/app_card.dart';
+import '../../../widgets/botanical_art.dart';
 
-/// Carte de la catégorie « Mix / Aléatoire », mise en avant.
+/// Carte de la catégorie « Mix / Aléatoire », mise en avant en rose poudré.
 class CategoryMixCard extends StatelessWidget {
   const CategoryMixCard({
     super.key,
@@ -31,86 +33,99 @@ class CategoryMixCard extends StatelessWidget {
         onTap: onTap,
         padding: EdgeInsets.zero,
         color: scheme.primaryContainer,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: <Color>[
-                scheme.primaryContainer,
-                scheme.primaryContainer.withValues(alpha: 0.55),
-              ],
-            ),
-            borderRadius: AppRadius.lgAll,
-            border: Border.all(color: scheme.primary.withValues(alpha: 0.35)),
-          ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: scheme.primary,
-                  borderRadius: AppRadius.mdAll,
-                ),
-                child: Icon(
-                  appIcon(category.icon),
-                  size: 28,
-                  color: scheme.onPrimary,
-                ),
+        borderColor: scheme.tertiary.withValues(alpha: 0.45),
+        child: Stack(
+          children: <Widget>[
+            Positioned(
+              right: -16,
+              bottom: -20,
+              child: BotanicalArt(
+                motif: BotanicalMotif.berries,
+                size: 120,
+                opacity: 0.4,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: scheme.tertiary.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: Icon(
+                      appIcon(category.icon),
+                      size: 26,
+                      color: scheme.onPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Flexible(
-                          child: Text(
-                            category.name,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: scheme.onPrimaryContainer,
+                        Row(
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                category.name,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: scheme.onPrimaryContainer,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Transform.rotate(
+                              angle: 0.04,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.surface,
+                                  borderRadius: AppRadius.pillAll,
+                                  border: Border.all(color: scheme.outline),
+                                ),
+                                child: Text(
+                                  'Le plus varié',
+                                  style: AppTypography.monoLabel(
+                                    theme.textTheme,
+                                    color: scheme.onSurface,
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: AppSpacing.xxs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: scheme.surface,
-                            borderRadius: AppRadius.pillAll,
-                          ),
-                          child: Text(
-                            'Le plus varié',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: scheme.onSurface,
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          '${category.classCount} objets · toutes les catégories',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onPrimaryContainer.withValues(
+                              alpha: 0.85,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      '${category.classCount} objets · toutes les catégories',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onPrimaryContainer.withValues(alpha: 0.8),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ],
               ),
-              Icon(
-                Icons.arrow_forward_rounded,
-                color: scheme.onPrimaryContainer,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ).animate().fadeIn(duration: 300.ms, delay: 100.ms);

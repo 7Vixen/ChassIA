@@ -6,9 +6,11 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../widgets/botanical_art.dart';
+import '../../../widgets/stamp_badge.dart';
 
-/// Illustration animée du résultat : confettis en cas de succès, secousse
-/// discrète en cas d'échec.
+/// Tampon animé du résultat : confettis et sceau vert sauge en cas de succès,
+/// secousse discrète et sceau rose-rouge en cas d'échec.
 class ResultBurst extends StatefulWidget {
   const ResultBurst({super.key, required this.success});
 
@@ -50,40 +52,38 @@ class _ResultBurstState extends State<ResultBurst>
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final Color background = widget.success ? scheme.primary : scheme.error;
-    final Color foreground = widget.success ? scheme.onPrimary : scheme.onError;
+    final Color accent = widget.success ? AppColors.success : AppColors.error;
 
-    final Widget badge = Container(
-      width: 104,
-      height: 104,
-      decoration: BoxDecoration(
-        color: background,
-        shape: BoxShape.circle,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: background.withValues(alpha: 0.35),
-            blurRadius: 32,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
+    final Widget stamp = StampBadge(
+      size: 128,
+      color: accent,
+      rotation: -0.12,
       child: Icon(
         widget.success ? Icons.check_rounded : Icons.close_rounded,
-        size: 56,
-        color: foreground,
+        size: 54,
+        color: accent,
       ),
     );
 
     return Semantics(
           label: widget.success ? 'Manche réussie' : 'Manche échouée',
           child: SizedBox(
-            height: 168,
+            height: 176,
             child: Stack(
               alignment: Alignment.center,
               clipBehavior: Clip.none,
               children: <Widget>[
+                Positioned(
+                  left: -18,
+                  bottom: -8,
+                  child: BotanicalArt(
+                    motif: widget.success
+                        ? BotanicalMotif.bloom
+                        : BotanicalMotif.berries,
+                    size: 108,
+                    opacity: 0.55,
+                  ),
+                ),
                 Positioned.fill(
                   child: IgnorePointer(
                     child: ConfettiWidget(
@@ -98,19 +98,19 @@ class _ResultBurstState extends State<ResultBurst>
                       maximumSize: const Size(14, 8),
                       shouldLoop: false,
                       colors: <Color>[
-                        scheme.primary,
-                        scheme.secondary,
-                        AppColors.success,
+                        AppColors.pink,
+                        AppColors.sage,
                         AppColors.warning,
-                        scheme.tertiary,
+                        AppColors.deepPink,
+                        AppColors.forest,
                       ],
-                      strokeColor: scheme.onSurface,
+                      strokeColor: AppColors.darkBrown,
                       strokeWidth: 0,
                     ),
                   ),
                 ),
                 ...List<Widget>.generate(2, (int index) {
-                  final double size = 132.0 + index * AppSpacing.lg;
+                  final double size = 142.0 + index * AppSpacing.lg;
                   return IgnorePointer(
                     child: Container(
                       width: size,
@@ -118,9 +118,7 @@ class _ResultBurstState extends State<ResultBurst>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: background.withValues(
-                            alpha: 0.16 - index * 0.06,
-                          ),
+                          color: accent.withValues(alpha: 0.22 - index * 0.09),
                         ),
                       ),
                     ),
@@ -136,7 +134,7 @@ class _ResultBurstState extends State<ResultBurst>
                       child: child,
                     );
                   },
-                  child: badge,
+                  child: stamp,
                 ),
               ],
             ),

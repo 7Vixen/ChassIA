@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../widgets/avatar_initials.dart';
 
-/// En-tête de l'accueil : salutation, avatar et rappel quotidien.
+/// En-tête de l'accueil : salutation de carnet, avatar cachet et rappel.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
     super.key,
@@ -39,8 +40,10 @@ class HomeHeader extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     'Bonjour,',
-                    style: theme.textTheme.labelLarge?.copyWith(
+                    style: AppTypography.monoLabel(
+                      theme.textTheme,
                       color: scheme.onSurfaceVariant,
+                      fontSize: 11,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxs),
@@ -54,21 +57,61 @@ class HomeHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            IconButton.filledTonal(
-              onPressed: onNotifications,
-              tooltip: notificationsEnabled
-                  ? 'Désactiver le rappel quotidien'
-                  : 'Activer le rappel quotidien',
-              icon: Icon(
-                notificationsEnabled
-                    ? Icons.notifications_active_rounded
-                    : Icons.notifications_none_rounded,
-              ),
-            ),
+            _NotifStamp(enabled: notificationsEnabled, onTap: onNotifications),
           ],
         )
         .animate()
         .fadeIn(duration: 350.ms)
         .slideY(begin: -0.08, end: 0, curve: Curves.easeOutCubic);
+  }
+}
+
+/// Bouton tampon papier pour le rappel quotidien.
+class _NotifStamp extends StatelessWidget {
+  const _NotifStamp({required this.enabled, required this.onTap});
+
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+
+    return Tooltip(
+      message: enabled
+          ? 'Désactiver le rappel quotidien'
+          : 'Activer le rappel quotidien',
+      child: Semantics(
+        button: true,
+        label: enabled
+            ? 'Désactiver le rappel quotidien'
+            : 'Activer le rappel quotidien',
+        child: Material(
+          color: enabled ? scheme.primaryContainer : scheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: scheme.outline),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              width: 46,
+              height: 46,
+              child: Icon(
+                enabled
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_none_rounded,
+                color: enabled
+                    ? scheme.onPrimaryContainer
+                    : scheme.onSurfaceVariant,
+                size: 22,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

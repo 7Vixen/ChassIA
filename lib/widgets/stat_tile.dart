@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import 'app_card.dart';
 
 /// Tuile compacte pour une statistique (points, parties, réussite…).
@@ -23,14 +24,23 @@ class StatTile extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     final IconData? leadingIcon = icon;
+    final Color accent = accentColor ?? scheme.tertiary;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           if (leadingIcon != null) ...<Widget>[
-            Icon(leadingIcon, color: accentColor ?? scheme.primary, size: 22),
-            const SizedBox(height: AppSpacing.sm),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                border: Border.all(color: accent.withValues(alpha: 0.35)),
+              ),
+              child: Icon(leadingIcon, color: accent, size: 20),
+            ),
+            const SizedBox(height: AppSpacing.sm + 2),
           ],
           Text(
             value,
@@ -41,8 +51,10 @@ class StatTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
+            style: AppTypography.monoLabel(
+              theme.textTheme,
               color: scheme.onSurfaceVariant,
+              fontSize: 10,
             ),
           ),
         ],

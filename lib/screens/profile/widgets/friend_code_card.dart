@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../widgets/app_card.dart';
 
 /// Code ami personnel avec action de copie.
@@ -79,13 +80,17 @@ class FriendCodeCard extends StatelessWidget {
                         hasCode ? code : '—',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          letterSpacing: hasCode ? AppSpacing.xs : 0,
-                          fontWeight: FontWeight.w700,
-                          color: hasCode
-                              ? scheme.onSurface
-                              : scheme.onSurfaceVariant,
-                        ),
+                        style:
+                            AppTypography.monoLabel(
+                              theme.textTheme,
+                              color: hasCode
+                                  ? scheme.onSurface
+                                  : scheme.onSurfaceVariant,
+                              fontSize: 20,
+                            ).copyWith(
+                              letterSpacing: hasCode ? 2.5 : 0,
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
                     ),
                   ),

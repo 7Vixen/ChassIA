@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../widgets/botanical_art.dart';
 
 /// Gabarit commun aux écrans d'authentification : fond décoratif, zone
 /// sûre, défilement au clavier et largeur maximale sur tablette.
@@ -77,7 +77,8 @@ class AuthPageLayout extends StatelessWidget {
   }
 }
 
-/// Fond dégradé très discret avec deux halos aux couleurs de la marque.
+/// Fond d'authentification : la feuille de papier globale, égayée de deux
+/// illustrations botaniques discrètes (branche en haut, fleur en bas).
 class AuthBackdrop extends StatelessWidget {
   const AuthBackdrop({super.key, required this.child});
 
@@ -85,35 +86,25 @@ class AuthBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[scheme.surface, theme.scaffoldBackgroundColor],
-            ),
+        const Positioned(
+          top: -24,
+          right: -40,
+          child: BotanicalArt(
+            motif: BotanicalMotif.branch,
+            size: 200,
+            opacity: 0.55,
           ),
         ),
-        Positioned(
-          top: -140,
-          right: -100,
-          child: _Glow(
-            color: scheme.primary.withValues(alpha: 0.16),
-            size: 320,
-          ),
-        ),
-        Positioned(
-          bottom: -160,
-          left: -120,
-          child: _Glow(
-            color: AppColors.accent.withValues(alpha: 0.10),
-            size: 320,
+        const Positioned(
+          bottom: -36,
+          left: -40,
+          child: BotanicalArt(
+            motif: BotanicalMotif.bloom,
+            size: 190,
+            opacity: 0.5,
           ),
         ),
         child,
@@ -139,8 +130,9 @@ class AuthErrorBanner extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: scheme.errorContainer,
-              borderRadius: AppRadius.mdAll,
-              border: Border.all(color: scheme.error.withValues(alpha: 0.35)),
+              borderRadius: AppRadius.cardAll,
+              border: Border.all(color: scheme.error.withValues(alpha: 0.5)),
+              boxShadow: AppShadows.soft,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,12 +175,13 @@ class AuthInfoBanner extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
-        borderRadius: AppRadius.mdAll,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: scheme.secondary.withValues(alpha: 0.7)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(Icons.info_outline_rounded, color: scheme.onSecondaryContainer),
+          Icon(Icons.eco_outlined, color: scheme.onSecondaryContainer),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
@@ -229,30 +222,6 @@ class AuthDivider extends StatelessWidget {
         ),
         const Expanded(child: Divider()),
       ],
-    );
-  }
-}
-
-/// Halo radial utilisé en arrière-plan.
-class _Glow extends StatelessWidget {
-  const _Glow({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: <Color>[color, color.withValues(alpha: 0)],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -11,6 +11,7 @@ import '../../providers/auth_provider.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/botanical_art.dart';
 import 'widgets/auth_widgets.dart';
 
 /// Écran de connexion : validation en direct, gestion du clavier et de
@@ -101,14 +102,16 @@ class _LoginScreenState extends State<LoginScreen> {
     return AuthPageLayout(
       children: <Widget>[
         Center(
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: AppRadius.lgAll,
-                  border: Border.all(color: scheme.outlineVariant),
-                ),
-                child: const AppLogo(size: 64),
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  const BotanicalArt(
+                    motif: BotanicalMotif.bloom,
+                    size: 112,
+                    opacity: 0.55,
+                  ),
+                  const AppLogo(size: 82),
+                ],
               ),
             )
             .animate()

@@ -71,25 +71,31 @@ flutter:
     - assets/images/
     - assets/sounds/
     - assets/icon/
+    - assets/textures/
 
 # Icône de l'application (Android uniquement).
+# Fond papier grainé + sceau « loupe & feuille » (identité journal botanique).
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/icon/app_icon.png"
-  adaptive_icon_background: "#0E7C66"
+  adaptive_icon_background: "assets/icon/app_icon_background.png"
   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
 
-# Splash natif (Android uniquement).
+# Splash natif (Android uniquement) : papier clair le jour, papier nuit le soir.
 flutter_native_splash:
-  color: "#0D1513"
+  color: "#F5F0E6"
+  color_dark: "#211A16"
   image: assets/images/logo_mark.png
+  image_dark: assets/images/logo_mark.png
   android: true
   ios: false
   web: false
   android_12:
-    color: "#0D1513"
+    color: "#F5F0E6"
+    color_dark: "#211A16"
     image: assets/images/logo_mark.png
+    image_dark: assets/images/logo_mark.png
 
 # Note : firebase_messaging n'est volontairement pas ajouté. Les notifications
 # locales (rappel quotidien) suffisent tant que Firebase n'est pas configuré ;

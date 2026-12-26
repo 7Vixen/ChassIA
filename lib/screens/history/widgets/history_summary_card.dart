@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../widgets/app_card.dart';
+import '../../../widgets/botanical_art.dart';
 
 /// En-tête statistique de l'historique : parties, réussites et taux.
 class HistorySummaryCard extends StatelessWidget {
@@ -27,79 +28,92 @@ class HistorySummaryCard extends StatelessWidget {
     return AppCard(
           color: scheme.primaryContainer,
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: <Widget>[
-              Row(
+              const Positioned(
+                right: -18,
+                bottom: -32,
+                child: BotanicalArt(
+                  motif: BotanicalMotif.berries,
+                  size: 128,
+                  opacity: 0.4,
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: scheme.primary,
-                      borderRadius: AppRadius.mdAll,
-                    ),
-                    child: Icon(
-                      Icons.insights_rounded,
-                      size: 22,
-                      color: scheme.onPrimary,
-                    ),
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          borderRadius: AppRadius.mdAll,
+                        ),
+                        child: Icon(
+                          Icons.insights_rounded,
+                          size: 22,
+                          color: scheme.onPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'Ta progression',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: onCard,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xxs),
+                            Text(
+                              'Toutes les parties confondues',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: onCard.withValues(alpha: 0.75),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: AppSpacing.lg),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Text(
-                          'Ta progression',
-                          style: theme.textTheme.titleMedium?.copyWith(
+                        Expanded(
+                          child: _Metric(
+                            icon: Icons.sports_esports_outlined,
+                            value: Formatters.number(gamesPlayed),
+                            label: 'Parties',
                             color: onCard,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          'Toutes les parties confondues',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: onCard.withValues(alpha: 0.75),
+                        _Divider(color: onCard.withValues(alpha: 0.18)),
+                        Expanded(
+                          child: _Metric(
+                            icon: Icons.task_alt_rounded,
+                            value: Formatters.number(successes),
+                            label: 'Réussites',
+                            color: onCard,
+                          ),
+                        ),
+                        _Divider(color: onCard.withValues(alpha: 0.18)),
+                        Expanded(
+                          child: _Metric(
+                            icon: Icons.percent_rounded,
+                            value: '${(successRate * 100).round()} %',
+                            label: 'Réussite',
+                            color: onCard,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Expanded(
-                      child: _Metric(
-                        icon: Icons.sports_esports_outlined,
-                        value: Formatters.number(gamesPlayed),
-                        label: 'Parties',
-                        color: onCard,
-                      ),
-                    ),
-                    _Divider(color: onCard.withValues(alpha: 0.18)),
-                    Expanded(
-                      child: _Metric(
-                        icon: Icons.task_alt_rounded,
-                        value: Formatters.number(successes),
-                        label: 'Réussites',
-                        color: onCard,
-                      ),
-                    ),
-                    _Divider(color: onCard.withValues(alpha: 0.18)),
-                    Expanded(
-                      child: _Metric(
-                        icon: Icons.percent_rounded,
-                        value: '${(successRate * 100).round()} %',
-                        label: 'Réussite',
-                        color: onCard,
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ],
           ),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import '../core/utils/formatters.dart';
 
-/// Pastille affichant un nombre de points.
+/// Pastille étiquette affichant un nombre de points (chiffres en monospace).
 class PointsBadge extends StatelessWidget {
   const PointsBadge({super.key, required this.points, this.compact = false});
 
@@ -18,31 +19,29 @@ class PointsBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? AppSpacing.sm : AppSpacing.md,
-        vertical: compact ? AppSpacing.xs : AppSpacing.sm,
+        vertical: compact ? 3 : AppSpacing.xs + 2,
       ),
       decoration: BoxDecoration(
         color: scheme.primaryContainer,
         borderRadius: AppRadius.pillAll,
+        border: Border.all(color: scheme.tertiary.withValues(alpha: 0.45)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Icon(
-            Icons.stars_rounded,
-            size: compact ? 16 : 20,
-            color: scheme.onPrimaryContainer,
+            Icons.auto_awesome,
+            size: compact ? 13 : 15,
+            color: scheme.tertiary,
           ),
-          const SizedBox(width: AppSpacing.xs),
+          const SizedBox(width: AppSpacing.xs + 1),
           Text(
             Formatters.points(points),
-            style:
-                (compact
-                        ? theme.textTheme.labelMedium
-                        : theme.textTheme.labelLarge)
-                    ?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
+            style: AppTypography.monoLabel(
+              theme.textTheme,
+              color: scheme.onPrimaryContainer,
+              fontSize: compact ? 11 : 13,
+            ).copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),

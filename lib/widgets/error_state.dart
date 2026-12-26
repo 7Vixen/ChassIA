@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_spacing.dart';
 import 'app_button.dart';
+import 'botanical_art.dart';
 
-/// État d'erreur avec bouton « Réessayer ».
+/// État d'erreur illustré avec bouton « Réessayer ».
 class ErrorState extends StatelessWidget {
   const ErrorState({
     super.key,
@@ -27,22 +28,37 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: scheme.errorContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.cloud_off_outlined,
-                size: 32,
-                color: scheme.onErrorContainer,
-              ),
+            Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                BotanicalArt(
+                  motif: BotanicalMotif.berries,
+                  size: 128,
+                  flowerColor: scheme.error,
+                  opacity: 0.85,
+                ),
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: scheme.errorContainer,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: scheme.error.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.cloud_off_outlined,
+                    size: 24,
+                    color: scheme.onErrorContainer,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             Text(
               title,
-              style: theme.textTheme.titleMedium,
+              style: theme.textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.sm),

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_spacing.dart';
+import '../../models/history_entry.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/history_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
+import '../../widgets/folder_tabs.dart';
 import '../../widgets/section_header.dart';
 import 'widgets/history_skeleton.dart';
 import 'widgets/history_summary_card.dart';
@@ -21,6 +23,10 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  // Filtre des parties via les onglets de dossier : 0 toutes, 1 réussies,
+  // 2 échouées.
+  int _filter = 0;
+
   @override
   void initState() {
     super.initState();
@@ -101,6 +107,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
     HistoryProvider history,
     CatalogProvider catalog,
   ) {
+    final List<HistoryEntry> all = history.entries;
+    final List<HistoryEntry> entries = switch (_filter) {
+      1 => all.where((HistoryEntry e) => e.success).toList(growable: false),
+      2 => all.where((HistoryEntry e) => !e.success).toList(growable: false),
+      _ => all,
+    };
+
     final List<Widget> header = <Widget>[
       HistorySummaryCard(
         gamesPlayed: history.gamesPlayed,
@@ -110,6 +123,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
       const SizedBox(height: AppSpacing.md),
       WeeklyActivityChart(scores: history.weeklyScores()),
       const SizedBox(height: AppSpacing.lg),
+      FolderTabBar(
+        tabs: const <FolderTab>[
+          FolderTab(label: 'Toutes', icon: Icons.list_alt_outlined),
+          FolderTab(label: 'Réussies', icon: Icons.check_circle_outline),
+          FolderTab(label: 'Échouées', icon: Icons.cancel_outlined),
+        ],
+        selectedIndex: _filter,
+        onSelected: (int index) => setState(() => _filter = index),
+      ),
+      const SizedBox(height: AppSpacing.md),
       SectionHeader(
         title: 'Dernières parties',
         subtitle: history.gamesPlayed > 1
@@ -145,21 +168,36 @@ class _HistoryScreenState extends State<HistoryScreen> {
             AppSpacing.screenHorizontal,
             AppSpacing.lg,
           ),
-          sliver: SliverList.separated(
-            itemCount: history.entries.length,
-            itemBuilder: (BuildContext context, int index) {
-              final entry = history.entries[index];
-              return HistoryTile(
-                entry: entry,
-                categoryName:
-                    catalog.categoryById(entry.categoryId)?.name ?? '',
-                index: index,
-              );
-            },
-            separatorBuilder: (BuildContext context, int index) {
-              return const SizedBox(height: AppSpacing.sm);
-            },
-          ),
+          sliver: entries.isEmpty
+              ? SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.lg,
+                    ),
+                    child: Text(
+                      'Aucune partie ne correspond à cet onglet.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                )
+              : SliverList.separated(
+                  itemCount: entries.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final HistoryEntry entry = entries[index];
+                    return HistoryTile(
+                      entry: entry,
+                      categoryName:
+                          catalog.categoryById(entry.categoryId)?.name ?? '',
+                      index: index,
+                    );
+                  },
+                  separatorBuilder: (BuildContext context, int index) {
+                    return const SizedBox(height: AppSpacing.sm);
+                  },
+                ),
         ),
       ],
     );

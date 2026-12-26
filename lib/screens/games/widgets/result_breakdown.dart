@@ -5,8 +5,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../models/round_outcome.dart';
+import '../../../widgets/app_card.dart';
 
-/// Détail honnête du calcul des points renvoyé par le backend.
+/// Détail honnête du calcul des points renvoyé par le backend, présenté comme
+/// une note de carnet.
 class ResultBreakdown extends StatelessWidget {
   const ResultBreakdown({super.key, required this.outcome});
 
@@ -17,13 +19,7 @@ class ResultBreakdown extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
 
-    return Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: AppRadius.lgAll,
-            border: Border.all(color: scheme.outlineVariant),
-          ),
+    return AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -32,7 +28,7 @@ class ResultBreakdown extends StatelessWidget {
                   Icon(
                     Icons.receipt_long_outlined,
                     size: 20,
-                    color: scheme.onSurfaceVariant,
+                    color: scheme.tertiary,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Text('Détail des points', style: theme.textTheme.titleMedium),
@@ -86,7 +82,7 @@ class ResultBreakdown extends StatelessWidget {
                     Formatters.points(outcome.score),
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: outcome.success
-                          ? scheme.primary
+                          ? scheme.tertiary
                           : scheme.onSurface,
                     ),
                   ),
@@ -98,7 +94,7 @@ class ResultBreakdown extends StatelessWidget {
                   outcome.score > 0
                       ? 'Points validés par le serveur.'
                       : 'Aucun point gagné sur cette manche.',
-                  style: theme.textTheme.labelMedium?.copyWith(
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -142,6 +138,7 @@ class _BreakdownRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerHighest,
             borderRadius: AppRadius.smAll,
+            border: Border.all(color: scheme.outline.withValues(alpha: 0.6)),
           ),
           child: Icon(icon, size: 16, color: scheme.onSurfaceVariant),
         ),

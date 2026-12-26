@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Avatar circulaire affichant les initiales d'un joueur.
+import '../core/theme/app_spacing.dart';
+
+/// Avatar circulaire façon cachet de cire : initiales en Fraunces, double
+/// liseré papier/rose.
 class AvatarInitials extends StatelessWidget {
   const AvatarInitials({
     super.key,
@@ -20,15 +23,24 @@ class AvatarInitials extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
 
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: backgroundColor ?? scheme.primaryContainer,
-      foregroundColor: foregroundColor ?? scheme.onPrimaryContainer,
+    return Container(
+      width: radius * 2,
+      height: radius * 2,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: backgroundColor ?? scheme.primaryContainer,
+        border: Border.all(
+          color: scheme.tertiary.withValues(alpha: 0.55),
+          width: 1.6,
+        ),
+        boxShadow: AppShadows.soft,
+      ),
       child: Text(
         initials.isEmpty ? '?' : initials,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontSize: radius * 0.7,
-          fontWeight: FontWeight.w700,
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontSize: radius * 0.74,
+          fontWeight: FontWeight.w600,
           color: foregroundColor ?? scheme.onPrimaryContainer,
         ),
       ),

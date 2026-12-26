@@ -3,9 +3,12 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/botanical_art.dart';
 
-/// Écran de démarrage purement visuel : RootGate gère la navigation.
+/// Écran de démarrage façon couverture de carnet botanique.
+/// RootGate gère la navigation.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
@@ -18,29 +21,38 @@ class SplashScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: <Color>[scheme.surface, theme.scaffoldBackgroundColor],
+          // Halo rose poudré très doux derrière le sceau
+          Center(
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: <Color>[
+                    scheme.primaryContainer.withValues(alpha: 0.55),
+                    scheme.primaryContainer.withValues(alpha: 0),
+                  ],
+                ),
               ),
             ),
           ),
-          Positioned(
-            top: -130,
-            right: -90,
-            child: _SplashGlow(
-              color: scheme.primary.withValues(alpha: 0.16),
-              size: 300,
+          const Positioned(
+            top: -18,
+            right: -34,
+            child: BotanicalArt(
+              motif: BotanicalMotif.branch,
+              size: 180,
+              opacity: 0.7,
             ),
           ),
-          Positioned(
-            bottom: -150,
-            left: -110,
-            child: _SplashGlow(
-              color: AppColors.accent.withValues(alpha: 0.10),
-              size: 280,
+          const Positioned(
+            bottom: -22,
+            left: -34,
+            child: BotanicalArt(
+              motif: BotanicalMotif.sprig,
+              size: 180,
+              opacity: 0.65,
             ),
           ),
           SafeArea(
@@ -50,15 +62,7 @@ class SplashScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Container(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          decoration: BoxDecoration(
-                            color: scheme.surface,
-                            borderRadius: AppRadius.xlAll,
-                            border: Border.all(color: scheme.outlineVariant),
-                          ),
-                          child: const AppLogo(),
-                        )
+                    const AppLogo(size: 132)
                         .animate()
                         .fadeIn(duration: 600.ms)
                         .scale(
@@ -71,6 +75,9 @@ class SplashScreen extends StatelessWidget {
                           'ChassIA',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.displayMedium?.copyWith(
+                            fontSize: 46,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.6,
                             color: scheme.onSurface,
                           ),
                         )
@@ -82,11 +89,22 @@ class SplashScreen extends StatelessWidget {
                           curve: Curves.easeOutCubic,
                         ),
                     const SizedBox(height: AppSpacing.sm),
+                    Container(
+                      width: 34,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: scheme.tertiary,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm + 2),
                     Text(
                       'Photographie. Découvre. Gagne.',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: AppTypography.monoLabel(
+                        theme.textTheme,
                         color: scheme.onSurfaceVariant,
+                        fontSize: 11,
                       ),
                     ).animate().fadeIn(delay: 380.ms, duration: 500.ms),
                     const SizedBox(height: AppSpacing.xxl),
@@ -98,7 +116,7 @@ class SplashScreen extends StatelessWidget {
                     Text(
                       'Préparation de votre chasse…',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.labelMedium?.copyWith(
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ).animate().fadeIn(delay: 680.ms, duration: 400.ms),
@@ -107,7 +125,32 @@ class SplashScreen extends StatelessWidget {
               ),
             ),
           ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 22,
+            child: Center(child: _JournalMark()),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Mention éditoriale discrète en pied de couverture.
+class _JournalMark extends StatelessWidget {
+  const _JournalMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    return Text(
+      'CARNET DE DÉCOUVERTE',
+      style: AppTypography.monoLabel(
+        theme.textTheme,
+        color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
+        fontSize: 9,
       ),
     );
   }
@@ -153,37 +196,14 @@ class _PulsingDotsState extends State<_PulsingDots>
                 height: AppSpacing.sm,
                 margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: opacity),
+                  color: (index == 1 ? AppColors.sage : scheme.tertiary)
+                      .withValues(alpha: opacity),
                   shape: BoxShape.circle,
                 ),
               );
             }),
           );
         },
-      ),
-    );
-  }
-}
-
-/// Halo radial utilisé en arrière-plan.
-class _SplashGlow extends StatelessWidget {
-  const _SplashGlow({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: <Color>[color, color.withValues(alpha: 0)],
-          ),
-        ),
       ),
     );
   }

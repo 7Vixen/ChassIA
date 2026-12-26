@@ -58,18 +58,25 @@ plus court et un multiplicateur de score plus élevé.
 |---|---|
 | Nom | **ChassIA** (chasse + IA) |
 | Baseline | « Photographie. Découvre. Gagne. » |
-| Style | Material 3, épuré, moderne, clair **et** sombre |
-| Couleur d'accent | teal `#0E7C66` (seed) |
-| Accent secondaire | corail `#FF6B4A` |
-| Succès / erreur / alerte | `#22C55E` / `#EF4444` / `#F59E0B` |
-| Police | **Plus Jakarta Sans** (`google_fonts`), repli système hors-ligne |
+| Direction | **Journal botanique vintage** : papier grainé, scrapbook, onglets de dossier (brief d'équipe : `Design/designIdeasta3na.md`) |
+| Fonds papier | `#F5F0E6` (principal), `#EDE5D7` (secondaire), cartes `#FAF7F0` ; nuit `#211A16` / `#2C2420` |
+| Rose poudré (accent) | `#E99AB5`, rose profond `#C96F91`, blush `#F4D5DE`, rose pâle `#F8E7EC` |
+| Vert botanique | sauge `#A8B99D`, sauge clair `#DCE5D6`, forêt `#526B50`, forêt profond `#405840` |
+| Neutres chauds | encre `#302C2A`, brun café `#765C49`, brun foncé `#493B32`, texte discret `#8C8175`, bordures `#D8CCBA` |
+| Succès / erreur / alerte | `#78966B` / `#C66B70` / `#D5A45F` |
+| Polices | **Fraunces** (titres), **Nunito Sans** (texte), **IBM Plex Mono** (labels, chiffres, dates) via `google_fonts` |
 | Espacements | grille de 8 px (`4, 8, 16, 24, 32`) |
-| Rayons | 16 à 24 px, ombres très douces |
+| Rayons / ombres | 8 à 24 px ; ombres douces chaudes (`0 3px 10px rgba(73,59,50,.08)`) |
 
 Tout le design system est centralisé dans `lib/core/theme/`
 (`app_colors`, `app_spacing`, `app_typography`, `app_theme`).
 **Aucune couleur, taille ou police en dur dans un écran.**
-Logo et icône : `assets/images/logo_mark.png`, `assets/icon/`.
+Composants signature : `PaperBackdrop` (fond papier grainé global),
+`PaperGrain`, `BotanicalArt` (illustrations crayon vectorielles),
+`FolderTabBar` (onglets de dossier fonctionnels), `StampBadge` / `InkLabel`.
+Textures : `assets/textures/`. Logo, icône et splash : `assets/images/logo_mark.png`,
+`assets/icon/` (sceau « loupe & feuille » sur papier), `flutter_launcher_icons`
+et `flutter_native_splash` configurés dans `pubspec.yaml`.
 
 ## 3. Architecture
 
@@ -617,7 +624,7 @@ classement temps réel doit donc lire `public_profiles`, jamais `users`.
 | `permission_handler` | permissions | caméra + notifications, gestion du refus définitif |
 | `audioplayers` | sons | sons courts de réussite / erreur |
 | `flutter_local_notifications` | rappel quotidien | fonctionne **sans** Firebase/FCM |
-| `google_fonts` | police | Plus Jakarta Sans, une seule police, repli système |
+| `google_fonts` | polices | Fraunces (titres), Nunito Sans (texte), IBM Plex Mono (labels), repli système hors-ligne |
 | `shared_preferences` | préférences locales | onboarding, thème, comptes du mode démo |
 | `crypto` | SHA-256 | hachage local des mots de passe **en mode démo uniquement** |
 | `intl` | formats | dates et nombres en français |

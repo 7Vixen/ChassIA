@@ -4,8 +4,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/botanical_art.dart';
 
 /// Onboarding court en trois pages, affiché au premier lancement.
 class OnboardingScreen extends StatefulWidget {
@@ -29,36 +31,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       description:
           'Choisissez une cible, cadrez-la et capturez-la avec votre caméra. '
           'Chaque trouvaille vous rapproche de la victoire.',
-      icon: Icons.photo_camera_rounded,
-      badgeIcon: Icons.center_focus_strong_rounded,
-      colors: <Color>[
-        AppColors.seed,
-        Color.lerp(AppColors.seed, AppColors.accent, 0.55)!,
-      ],
+      icon: Icons.photo_camera_outlined,
+      badgeIcon: Icons.center_focus_strong_outlined,
+      tint: AppColors.blush,
+      accent: AppColors.deepPink,
+      motif: BotanicalMotif.branch,
     ),
     _OnboardingSlide(
       title: 'L’IA vérifie tout',
       description:
           'Vos photos sont analysées côté serveur par MobileNetV2. Aucun '
           'modèle lourd dans votre téléphone, des résultats rapides et fiables.',
-      icon: Icons.memory_rounded,
-      badgeIcon: Icons.auto_awesome_rounded,
-      colors: <Color>[
-        Color.lerp(AppColors.accent, AppColors.seed, 0.25)!,
-        AppColors.seed,
-      ],
+      icon: Icons.memory_outlined,
+      badgeIcon: Icons.auto_awesome_outlined,
+      tint: AppColors.lightSage,
+      accent: AppColors.deepForest,
+      motif: BotanicalMotif.sprig,
     ),
     _OnboardingSlide(
       title: 'Cumulez les points',
       description:
           'Gagnez des points selon votre rapidité, grimpez au classement et '
           'défiez vos amis dans des chasses toujours renouvelées.',
-      icon: Icons.emoji_events_rounded,
-      badgeIcon: Icons.groups_rounded,
-      colors: <Color>[
-        AppColors.seed,
-        Color.lerp(AppColors.seed, AppColors.success, 0.45)!,
-      ],
+      icon: Icons.emoji_events_outlined,
+      badgeIcon: Icons.groups_outlined,
+      tint: AppColors.palePink,
+      accent: AppColors.deepPink,
+      motif: BotanicalMotif.bloom,
     ),
   ];
 
@@ -112,9 +111,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  const AppLogo(size: 32),
+                  const AppLogo(size: 34),
                   const SizedBox(width: AppSpacing.sm),
-                  Text('ChassIA', style: theme.textTheme.titleMedium),
+                  Text('ChassIA', style: theme.textTheme.titleLarge),
                   const Spacer(),
                   if (!_isLast)
                     TextButton(onPressed: _finish, child: const Text('Passer'))
@@ -138,15 +137,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               AppButton(
                 label: _isLast ? 'Commencer' : 'Suivant',
                 icon: _isLast
-                    ? Icons.rocket_launch_rounded
+                    ? Icons.auto_awesome_outlined
                     : Icons.arrow_forward_rounded,
                 onPressed: _next,
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'Photographie. Découvre. Gagne.',
-                style: theme.textTheme.labelMedium?.copyWith(
+                style: AppTypography.monoLabel(
+                  theme.textTheme,
                   color: scheme.onSurfaceVariant,
+                  fontSize: 10,
                 ),
               ),
             ],
@@ -157,7 +158,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-/// Contenu d'une page : illustration, titre et description.
+/// Contenu d'une page : fiche illustrée, titre et description.
 class _OnboardingSlideView extends StatelessWidget {
   const _OnboardingSlideView({required this.slide});
 
@@ -176,7 +177,7 @@ class _OnboardingSlideView extends StatelessWidget {
             ? sizeByWidth
             : sizeByHeight;
         if (illustration < 140) illustration = 140;
-        if (illustration > 300) illustration = 300;
+        if (illustration > 290) illustration = 290;
 
         return SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
@@ -189,6 +190,15 @@ class _OnboardingSlideView extends StatelessWidget {
                 slide.title,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineLarge,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                width: 28,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: scheme.tertiary,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               Padding(
@@ -209,7 +219,7 @@ class _OnboardingSlideView extends StatelessWidget {
   }
 }
 
-/// Illustration abstraite : dégradé, anneaux et icônes de la marque.
+/// Illustration : pastel papier + motif botanique + icône tampon.
 class _OnboardingIllustration extends StatelessWidget {
   const _OnboardingIllustration({required this.slide, required this.size});
 
@@ -220,8 +230,8 @@ class _OnboardingIllustration extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final double inner = size * 0.76;
-    final double core = size * 0.52;
+    final double inner = size * 0.82;
+    final double core = size * 0.46;
 
     return SizedBox(
           width: size,
@@ -234,11 +244,9 @@ class _OnboardingIllustration extends StatelessWidget {
                 height: size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: slide.colors,
-                  ),
+                  color: slide.tint,
+                  border: Border.all(color: scheme.outline, width: 1.5),
+                  boxShadow: AppShadows.soft,
                 ),
               ),
               Container(
@@ -247,8 +255,18 @@ class _OnboardingIllustration extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.onDark.withValues(alpha: 0.18),
+                    color: slide.accent.withValues(alpha: 0.35),
+                    width: 1.2,
                   ),
+                ),
+              ),
+              Positioned(
+                left: size * 0.06,
+                bottom: size * 0.05,
+                child: BotanicalArt(
+                  motif: slide.motif,
+                  size: size * 0.62,
+                  opacity: 0.85,
                 ),
               ),
               Container(
@@ -256,24 +274,33 @@ class _OnboardingIllustration extends StatelessWidget {
                 height: core,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.onDark.withValues(alpha: 0.12),
+                  color: scheme.surface,
+                  border: Border.all(
+                    color: slide.accent.withValues(alpha: 0.55),
+                    width: 1.6,
+                  ),
+                  boxShadow: AppShadows.soft,
                 ),
+                child: Icon(slide.icon, size: size * 0.24, color: slide.accent),
               ),
-              Icon(slide.icon, size: size * 0.32, color: AppColors.onDark),
               Positioned(
                 right: size * 0.02,
-                bottom: size * 0.08,
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    borderRadius: AppRadius.mdAll,
-                    border: Border.all(color: scheme.outlineVariant),
-                  ),
-                  child: Icon(
-                    slide.badgeIcon,
-                    size: size * 0.15,
-                    color: scheme.primary,
+                top: size * 0.1,
+                child: Transform.rotate(
+                  angle: 0.1,
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: scheme.outline),
+                      boxShadow: AppShadows.soft,
+                    ),
+                    child: Icon(
+                      slide.badgeIcon,
+                      size: size * 0.12,
+                      color: slide.accent,
+                    ),
                   ),
                 ),
               ),
@@ -314,7 +341,7 @@ class _PageDots extends StatelessWidget {
             width: active ? AppSpacing.lg : AppSpacing.sm,
             height: AppSpacing.sm,
             decoration: BoxDecoration(
-              color: active ? scheme.primary : scheme.outlineVariant,
+              color: active ? scheme.tertiary : scheme.outlineVariant,
               borderRadius: AppRadius.pillAll,
             ),
           );
@@ -331,12 +358,16 @@ class _OnboardingSlide {
     required this.description,
     required this.icon,
     required this.badgeIcon,
-    required this.colors,
+    required this.tint,
+    required this.accent,
+    required this.motif,
   });
 
   final String title;
   final String description;
   final IconData icon;
   final IconData badgeIcon;
-  final List<Color> colors;
+  final Color tint;
+  final Color accent;
+  final BotanicalMotif motif;
 }

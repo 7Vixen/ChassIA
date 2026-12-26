@@ -3,10 +3,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../models/game_target.dart';
+import '../../../widgets/botanical_art.dart';
+import '../../../widgets/paper_texture.dart';
 
-/// Carte de la cible à photographier, avec difficulté, points potentiels et
-/// bouton « Changer d'objet ».
+/// Fiche de la cible à photographier (vignette de carnet botanique), avec
+/// difficulté, points potentiels et bouton « Changer d'objet ».
 class TargetCard extends StatelessWidget {
   const TargetCard({
     super.key,
@@ -43,7 +46,7 @@ class TargetCard extends StatelessWidget {
     final Color difficultyColor = switch (target.difficulty) {
       'hard' => scheme.error,
       'medium' => AppColors.warning,
-      _ => scheme.primary,
+      _ => AppColors.success,
     };
 
     return Semantics(
@@ -54,128 +57,175 @@ class TargetCard extends StatelessWidget {
       child:
           Container(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: <Color>[
-                      scheme.primaryContainer.withValues(alpha: 0.7),
-                      scheme.surface,
-                    ],
-                  ),
-                  borderRadius: AppRadius.lgAll,
-                  border: Border.all(color: scheme.outlineVariant),
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: scheme.outline),
+                  boxShadow: AppShadows.soft,
                 ),
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
                   children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Container(
-                          padding: const EdgeInsets.all(AppSpacing.sm),
-                          decoration: BoxDecoration(
-                            color: scheme.primary,
-                            borderRadius: AppRadius.mdAll,
-                          ),
-                          child: Icon(
-                            Icons.center_focus_strong_rounded,
-                            size: 24,
-                            color: scheme.onPrimary,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                    Positioned(
+                      right: -16,
+                      bottom: -42,
+                      child: BotanicalArt(
+                        motif: BotanicalMotif.sprig,
+                        size: 120,
+                        opacity: 0.4,
+                      ),
+                    ),
+                    const Positioned.fill(child: PaperGrain()),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Row(
                             children: <Widget>[
-                              Text(
-                                'Trouve :',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  letterSpacing: 0.6,
+                              Container(
+                                padding: const EdgeInsets.all(AppSpacing.sm),
+                                decoration: BoxDecoration(
+                                  color: scheme.primary,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: scheme.tertiary.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.center_focus_strong_outlined,
+                                  size: 22,
+                                  color: scheme.onPrimary,
                                 ),
                               ),
-                              Text(
-                                'Objet de la manche',
-                                style: theme.textTheme.titleMedium,
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'Trouve :',
+                                      style: AppTypography.monoLabel(
+                                        theme.textTheme,
+                                        color: scheme.onSurfaceVariant,
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Objet de la manche',
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _Pill(
+                                icon: Icons.auto_awesome,
+                                label: '${target.potentialPoints} pts',
+                                background: scheme.primaryContainer,
+                                foreground: scheme.onPrimaryContainer,
                               ),
                             ],
                           ),
-                        ),
-                        _Pill(
-                          icon: Icons.stars_rounded,
-                          label: '${target.potentialPoints} pts',
-                          background: scheme.surface,
-                          foreground: scheme.onSurface,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      target.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          (compact
-                                  ? theme.textTheme.titleLarge
-                                  : theme.textTheme.headlineMedium)
-                              ?.copyWith(color: scheme.onSurface),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: <Widget>[
-                        _Pill(
-                          icon: Icons.speed_rounded,
-                          label: _difficultyLabel,
-                          background: difficultyColor.withValues(alpha: 0.14),
-                          foreground: difficultyColor,
-                        ),
-                        _Pill(
-                          icon: Icons.bolt_rounded,
-                          label: 'Base ${target.basePoints} pts',
-                          background: scheme.surfaceContainerHighest,
-                          foreground: scheme.onSurfaceVariant,
-                        ),
-                        if (!compact)
-                          Text(
-                            'Points calculés par le serveur',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                          SizedBox(
+                            height: compact ? AppSpacing.xs : AppSpacing.sm,
                           ),
-                      ],
-                    ),
-                    SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
-                    if (!compact)
-                      Text(
-                        skipsRemaining > 0
-                            ? 'Changer d’objet coûte $skipPenalty pts.'
-                            : 'Plus aucun changement d’objet disponible.',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    if (!compact) const SizedBox(height: AppSpacing.sm),
-                    Tooltip(
-                      message: skipsRemaining > 0
-                          ? 'Nouvel objet aléatoire (−$skipPenalty pts)'
-                          : 'Limite de changements atteinte',
-                      child: OutlinedButton.icon(
-                        onPressed: canSkip ? onSkip : null,
-                        icon: skipping
-                            ? SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: scheme.primary,
+                          Text(
+                            target.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                (compact
+                                        ? theme.textTheme.headlineSmall
+                                        : theme.textTheme.headlineLarge)
+                                    ?.copyWith(
+                                      color: scheme.onSurface,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: <Widget>[
+                              _Pill(
+                                icon: Icons.speed_rounded,
+                                label: _difficultyLabel,
+                                background: difficultyColor.withValues(
+                                  alpha: 0.16,
                                 ),
-                              )
-                            : const Icon(Icons.swap_horiz_rounded, size: 20),
-                        label: Text('Changer d’objet ($skipsRemaining)'),
+                                foreground: difficultyColor,
+                              ),
+                              _Pill(
+                                icon: Icons.bolt_rounded,
+                                label: 'Base ${target.basePoints} pts',
+                                background: scheme.surfaceContainerHighest,
+                                foreground: scheme.onSurfaceVariant,
+                              ),
+                              if (!compact)
+                                Text(
+                                  'Points calculés par le serveur',
+                                  style: AppTypography.monoLabel(
+                                    theme.textTheme,
+                                    color: scheme.onSurfaceVariant,
+                                    fontSize: 9,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          if (!compact) ...<Widget>[
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              skipsRemaining > 0
+                                  ? 'Changer d’objet coûte $skipPenalty pts.'
+                                  : 'Plus aucun changement d’objet disponible.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Tooltip(
+                              message: skipsRemaining > 0
+                                  ? 'Nouvel objet aléatoire (−$skipPenalty pts)'
+                                  : 'Limite de changements atteinte',
+                              child: OutlinedButton.icon(
+                                onPressed: canSkip ? onSkip : null,
+                                icon: skipping
+                                    ? SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: scheme.secondary,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.swap_horiz_rounded,
+                                        size: 20,
+                                      ),
+                                label: Text(
+                                  'Changer d’objet ($skipsRemaining)',
+                                ),
+                              ),
+                            ),
+                          ] else if (skipsRemaining > 0) ...<Widget>[
+                            const SizedBox(height: AppSpacing.xs),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: canSkip ? onSkip : null,
+                                icon: const Icon(
+                                  Icons.swap_horiz_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  'Changer d’objet ($skipsRemaining)',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ],
@@ -212,7 +262,7 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
+        vertical: AppSpacing.xs + 1,
       ),
       decoration: BoxDecoration(
         color: background,
@@ -221,11 +271,15 @@ class _Pill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 16, color: foreground),
-          const SizedBox(width: AppSpacing.xxs),
+          Icon(icon, size: 14, color: foreground),
+          const SizedBox(width: AppSpacing.xs),
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(color: foreground),
+            style: AppTypography.monoLabel(
+              theme.textTheme,
+              color: foreground,
+              fontSize: 10,
+            ).copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),

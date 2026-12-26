@@ -4,8 +4,9 @@ import '../core/theme/app_spacing.dart';
 
 enum AppButtonVariant { primary, secondary, ghost, danger }
 
-/// Bouton du design system, avec état de chargement.
-class AppButton extends StatelessWidget {
+/// Bouton du design system, façon étiquette papier vintage, avec état de
+/// chargement et léger enfoncement au toucher.
+class AppButton extends StatefulWidget {
   const AppButton({
     super.key,
     required this.label,
@@ -24,11 +25,18 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
 
   @override
+  State<AppButton> createState() => _AppButtonState();
+}
+
+class _AppButtonState extends State<AppButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final bool disabled = onPressed == null || loading;
+    final bool disabled = widget.onPressed == null || widget.loading;
 
-    final Widget content = loading
+    final Widget content = widget.loading
         ? SizedBox(
             width: 20,
             height: 20,
@@ -40,25 +48,25 @@ class AppButton extends StatelessWidget {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (icon != null) ...<Widget>[
-                Icon(icon, size: 20),
+              if (widget.icon != null) ...<Widget>[
+                Icon(widget.icon, size: 20),
                 const SizedBox(width: AppSpacing.sm),
               ],
-              Text(label),
+              Text(widget.label),
             ],
           );
 
-    final Widget button = switch (variant) {
+    final Widget button = switch (widget.variant) {
       AppButtonVariant.primary => FilledButton(
-        onPressed: disabled ? null : onPressed,
+        onPressed: disabled ? null : widget.onPressed,
         child: content,
       ),
       AppButtonVariant.secondary => OutlinedButton(
-        onPressed: disabled ? null : onPressed,
+        onPressed: disabled ? null : widget.onPressed,
         child: content,
       ),
       AppButtonVariant.ghost => TextButton(
-        onPressed: disabled ? null : onPressed,
+        onPressed: disabled ? null : widget.onPressed,
         child: content,
       ),
       AppButtonVariant.danger => FilledButton(
@@ -66,19 +74,39 @@ class AppButton extends StatelessWidget {
           backgroundColor: scheme.error,
           foregroundColor: scheme.onError,
         ),
-        onPressed: disabled ? null : onPressed,
+        onPressed: disabled ? null : widget.onPressed,
         child: content,
       ),
     };
 
-    if (!expanded) return button;
-    return SizedBox(width: double.infinity, child: button);
+    final Widget animated = AnimatedScale(
+      scale: _pressed && !disabled ? 0.975 : 1,
+      duration: const Duration(milliseconds: 90),
+      curve: Curves.easeOut,
+      child: button,
+    );
+
+    final Widget wrapped = Listener(
+      onPointerDown: (_) {
+        if (!disabled) setState(() => _pressed = true);
+      },
+      onPointerUp: (_) {
+        if (_pressed) setState(() => _pressed = false);
+      },
+      onPointerCancel: (_) {
+        if (_pressed) setState(() => _pressed = false);
+      },
+      child: animated,
+    );
+
+    if (!widget.expanded) return wrapped;
+    return SizedBox(width: double.infinity, child: wrapped);
   }
 
   Color _foregroundColor(ColorScheme scheme) {
-    return switch (variant) {
+    return switch (widget.variant) {
       AppButtonVariant.primary => scheme.onPrimary,
-      AppButtonVariant.secondary || AppButtonVariant.ghost => scheme.primary,
+      AppButtonVariant.secondary || AppButtonVariant.ghost => scheme.secondary,
       AppButtonVariant.danger => scheme.onError,
     };
   }

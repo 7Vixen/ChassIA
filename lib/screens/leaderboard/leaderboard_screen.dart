@@ -8,6 +8,7 @@ import '../../providers/leaderboard_provider.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
+import '../../widgets/folder_tabs.dart';
 import '../../widgets/section_header.dart';
 import '../profile/add_friend_screen.dart';
 import 'widgets/leaderboard_podium.dart';
@@ -121,7 +122,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final bool largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
     final LeaderboardProvider provider = context.watch<LeaderboardProvider>();
     final bool friendsTab = _scope == LeaderboardScope.friends;
     final List<LeaderboardEntry> entries = friendsTab
@@ -186,29 +186,21 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
               AppSpacing.screenHorizontal,
               AppSpacing.sm,
               AppSpacing.screenHorizontal,
-              AppSpacing.sm,
+              AppSpacing.xs,
             ),
-            child: SegmentedButton<LeaderboardScope>(
-              segments: const <ButtonSegment<LeaderboardScope>>[
-                ButtonSegment<LeaderboardScope>(
-                  value: LeaderboardScope.global,
-                  icon: Icon(Icons.public_rounded),
-                  label: Text('Global'),
-                ),
-                ButtonSegment<LeaderboardScope>(
-                  value: LeaderboardScope.friends,
-                  icon: Icon(Icons.group_outlined),
-                  label: Text('Amis'),
-                ),
-              ],
-              selected: <LeaderboardScope>{_scope},
-              onSelectionChanged: _onScopeChanged,
-              showSelectedIcon: false,
-              expandedInsets: EdgeInsets.zero,
-              direction: largeText ? Axis.vertical : Axis.horizontal,
-              style: SegmentedButton.styleFrom(
-                minimumSize: const Size(0, 48),
-                textStyle: theme.textTheme.labelLarge,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FolderTabBar(
+                tabs: const <FolderTab>[
+                  FolderTab(label: 'Global', icon: Icons.public_rounded),
+                  FolderTab(label: 'Amis', icon: Icons.group_outlined),
+                ],
+                selectedIndex: _scope == LeaderboardScope.global ? 0 : 1,
+                onSelected: (int index) => _onScopeChanged(<LeaderboardScope>{
+                  index == 0
+                      ? LeaderboardScope.global
+                      : LeaderboardScope.friends,
+                }),
               ),
             ),
           ),

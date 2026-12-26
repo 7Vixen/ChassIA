@@ -1,5 +1,8 @@
 import 'package:app_flutter_projet/widgets/app_button.dart';
 import 'package:app_flutter_projet/widgets/app_card.dart';
+import 'package:app_flutter_projet/widgets/botanical_art.dart';
+import 'package:app_flutter_projet/widgets/folder_tabs.dart';
+import 'package:app_flutter_projet/widgets/stamp_badge.dart';
 import 'package:app_flutter_projet/widgets/empty_state.dart';
 import 'package:app_flutter_projet/widgets/error_state.dart';
 import 'package:app_flutter_projet/widgets/points_badge.dart';
@@ -133,6 +136,51 @@ void main() {
 
       await tester.tap(find.text('Contenu'));
       expect(taps, 1);
+    });
+  });
+
+  group('Composants vintage', () {
+    testWidgets('FolderTabBar sélectionne un onglet', (tester) async {
+      int selected = 0;
+      await tester.pumpWidget(
+        _wrap(
+          StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
+              return FolderTabBar(
+                tabs: const <FolderTab>[
+                  FolderTab(label: 'Toutes'),
+                  FolderTab(label: 'Réussies', icon: Icons.check),
+                ],
+                selectedIndex: selected,
+                onSelected: (int index) => setState(() => selected = index),
+              );
+            },
+          ),
+        ),
+      );
+
+      expect(find.text('Toutes'), findsOneWidget);
+      await tester.tap(find.text('Réussies'));
+      await tester.pumpAndSettle();
+      expect(selected, 1);
+    });
+
+    testWidgets('BotanicalArt, StampBadge et InkLabel se dessinent', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const Column(
+            children: <Widget>[
+              BotanicalArt(motif: BotanicalMotif.bloom, size: 64),
+              StampBadge(child: Icon(Icons.check)),
+              InkLabel(label: 'Réussi'),
+            ],
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
     });
   });
 }

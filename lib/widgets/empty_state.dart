@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_spacing.dart';
 import 'app_button.dart';
+import 'botanical_art.dart';
 
-/// État vide illustré avec une action facultative.
+/// État vide illustré (motif botanique crayon) avec une action facultative.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -31,18 +32,31 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 32, color: scheme.onPrimaryContainer),
+            Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                const BotanicalArt(
+                  motif: BotanicalMotif.bloom,
+                  size: 132,
+                  opacity: 0.9,
+                ),
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: scheme.outline),
+                    boxShadow: AppShadows.soft,
+                  ),
+                  child: Icon(icon, size: 24, color: scheme.tertiary),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             Text(
               title,
-              style: theme.textTheme.titleMedium,
+              style: theme.textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             if (message != null) ...<Widget>[

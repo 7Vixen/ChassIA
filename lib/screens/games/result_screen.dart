@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/navigation/shell_tabs.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/game_result.dart';
@@ -136,14 +137,15 @@ class _ResultScreenState extends State<ResultScreen> {
       child: Scaffold(
         body: DecoratedBox(
           decoration: BoxDecoration(
+            // Lavis pastel très léger sur la feuille de papier globale.
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: <Color>[
                 success
-                    ? scheme.primaryContainer.withValues(alpha: 0.55)
-                    : scheme.errorContainer.withValues(alpha: 0.45),
-                scheme.surface,
+                    ? scheme.primaryContainer.withValues(alpha: 0.45)
+                    : scheme.errorContainer.withValues(alpha: 0.35),
+                Colors.transparent,
               ],
             ),
           ),
@@ -222,7 +224,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                       : '0',
                                   style: theme.textTheme.displayLarge?.copyWith(
                                     color: success
-                                        ? scheme.primary
+                                        ? AppColors.success
                                         : scheme.onSurface,
                                     fontFeatures: const <FontFeature>[
                                       FontFeature.tabularFigures(),

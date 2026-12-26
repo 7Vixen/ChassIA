@@ -14,7 +14,7 @@
 | Auth | Firebase Auth en prod ; **mode démo** local tant que Firebase n'est pas configuré | L'app doit tourner dès maintenant sans `google-services.json`. |
 | Données | Backend + Firestore en prod ; **MemoryStore** en dev/démo | Le backend choisit via `STORE_BACKEND`. Les scores restent calculés côté serveur. |
 | Notifications | `flutter_local_notifications` (rappel quotidien) | Fonctionne sans Firebase. FCM pourra être ajouté après `flutterfire configure`. |
-| Police | `google_fonts` → **Plus Jakarta Sans** | Une seule police, moderne ; repli système si hors-ligne. |
+| Polices | `google_fonts` → **Fraunces** (titres), **Nunito Sans** (texte), **IBM Plex Mono** (labels/chiffres) | Identité « journal botanique vintage » (brief `Design/`), repli système si hors-ligne. |
 | Assets | Icône/logo/sons générés et versionnés | Identité visuelle reproductible, pas de téléchargement au runtime. |
 | Jeux | `object_hunt` (Chasse aux objets, 90 s) et `speed_hunt` (Défi chrono, 45 s, ×1,5) | Deux jeux jouables avec le même modèle vérifié. Plantes/panneaux = extensions futures avec modèle dédié. |
 
@@ -295,22 +295,35 @@ puis implémentés par les agents écrans.
 Widgets génériques du socle (à réutiliser) :
 `AppButton`, `AppTextField`, `AppCard`, `SectionHeader`, `EmptyState`, `ErrorState`,
 `LoadingSkeleton`, `PointsBadge`, `AvatarInitials`, `AppLogo`, `StatTile`, `GameCard`,
-`CategoryCard`.
+`CategoryCard`, `FolderTabBar`, `BotanicalArt`, `StampBadge`, `PaperBackdrop`, `PaperGrain`.
 
 Chaque écran doit gérer : chargement, vide, erreur, et être utilisable sur petits écrans.
 
-## 5. Design system (Material 3)
+## 5. Design system (Material 3 — journal botanique vintage)
 
-- Couleur d'accent : **teal** `#0E7C66` (seed) ; accent secondaire corail `#FF6B4A` ;
-  succès `#22C55E`, erreur `#EF4444`, warning `#F59E0B`.
-- Fonds : clair `#F7F8F5`, sombre `#0D1513`. Surfaces cartes : `#FFFFFF` / `#16211E`.
-- Police : **Plus Jakarta Sans** (`google_fonts`), 4 tailles principales
-  (display 40-48, titre 22-28, corps 15-16, label 12-13).
+- Direction : **Vintage Paper UI / scrapbook / journal botanique** (brief `Design/designIdeasta3na.md`).
+- Palette : papier `#F5F0E6` / `#EDE5D7` / cartes `#FAF7F0` ; rose poudré `#E99AB5`
+  (accent, boutons, onglets actifs), rose profond `#C96F91`, blush `#F4D5DE` ; vert
+  sauge `#A8B99D`, forêt `#526B50` ; neutres chauds encre `#302C2A`, brun `#765C49`,
+  discret `#8C8175`, bordures `#D8CCBA` ; succès `#78966B`, erreur `#C66B70`,
+  alerte `#D5A45F`.
+- Thème sombre « journal du soir » : fonds `#211A16` / `#2C2420`, encre crème `#F2E8D8`,
+  mêmes accents rose/sauge.
+- Polices : **Fraunces** (titres, noms de jeux, grands chiffres), **Nunito Sans**
+  (texte, boutons), **IBM Plex Mono** (labels, catégories, scores, dates).
 - Espacements : grille **8 px** (`AppSpacing.xs=4, sm=8, md=16, lg=24, xl=32`).
-- Rayons : 16-24 px ; ombres très douces ; pas de couleur/taille en dur dans les écrans.
-- Thème clair **et** sombre, `useMaterial3: true`.
+- Rayons : 8-24 px (cartes 20) ; ombres douces chaudes (`AppShadows`) ; aucune
+  couleur/taille en dur dans les écrans.
+- Fond papier grainé global via `PaperBackdrop` (builder de `MaterialApp`), les
+  `Scaffold` sont transparents ; textures dans `assets/textures/`.
+- Composants signature : `AppCard` (feuille papier), `FolderTabBar` (onglets de
+  dossier fonctionnels), `BotanicalArt` (illustrations crayon `CustomPainter`),
+  `StampBadge` / `InkLabel` (tampons encreurs), `PaperGrain`.
+- Icône et splash natifs : sceau « loupe & feuille » sur papier
+  (`flutter_launcher_icons`, `flutter_native_splash`).
 - Micro-interactions : `flutter_animate` (fade/slide/shimmer/shake), `confetti` au succès,
-  `HapticFeedback.lightImpact`, compteur de points animé, Hero sur les cartes de jeu.
+  `HapticFeedback`, compteur de points animé, Hero sur les cartes de jeu, surbrillance
+  légère des boutons au toucher.
 - Squelettes shimmer au chargement (pas de spinner brut plein écran).
 
 ## 6. Environnement & vérifications
