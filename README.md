@@ -12,8 +12,31 @@ Cible unique : **Android** (pas d'iOS, pas de macOS dans l'équipe).
 
 ---
 
+## Aperçu de l'application
+
+Captures réelles prises sur un téléphone Android (thème clair, compte de démo).
+Les écrans sont détaillés dans les sections suivantes.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/accueil.jpg" width="210" alt="Écran d'accueil"><br><sub><b>Accueil</b> — points, rang, statistiques</sub></td>
+    <td align="center"><img src="docs/screenshots/jeux.jpg" width="210" alt="Écran des jeux"><br><sub><b>Jeux</b> — « Choisis ton défi »</sub></td>
+    <td align="center"><img src="docs/screenshots/classement.jpg" width="210" alt="Écran de classement"><br><sub><b>Classement</b> — podium et rang général</sub></td>
+    <td align="center"><img src="docs/screenshots/profil.jpg" width="210" alt="Écran de profil"><br><sub><b>Profil</b> — identité, code ami, statistiques</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/accueil-parties.jpg" width="210" alt="Accueil, jeux et dernières parties"><br><sub><b>Accueil</b> — jeux et dernières parties</sub></td>
+    <td align="center"><img src="docs/screenshots/jeux-cartes.jpg" width="210" alt="Cartes des jeux"><br><sub><b>Jeux</b> — fiches illustrées</sub></td>
+    <td align="center"><img src="docs/screenshots/classement-amis.jpg" width="210" alt="Classement, onglet Amis"><br><sub><b>Classement</b> — onglet Amis</sub></td>
+    <td align="center"><img src="docs/screenshots/profil-reglages.jpg" width="210" alt="Profil, préférences"><br><sub><b>Profil</b> — préférences et thème</sub></td>
+  </tr>
+</table>
+
+---
+
 ## Sommaire
 
+- [Aperçu de l'application](#aperçu-de-lapplication)
 1. [Concept](#1-concept)
 2. [Identité visuelle](#2-identité-visuelle)
 3. [Architecture](#3-architecture)
@@ -210,7 +233,8 @@ appFlutterprojet/                  # structure cible du dépôt
 │   ├── architecture.md           # contrat interne (API, providers, design system)
 │   ├── model_classes.md          # classes du modèle (généré)
 │   ├── firebase_setup.md         # configuration Firebase pas à pas
-│   └── api.md                    # documentation détaillée de l'API
+│   ├── api.md                    # documentation détaillée de l'API
+│   └── screenshots/              # captures réelles de l'application (galerie)
 ├── scripts/
 │   └── check_flutter_version.sh  # cohérence .fvmrc / Dockerfile / Flutter local
 ├── assets/                       # icône, logo, sons
